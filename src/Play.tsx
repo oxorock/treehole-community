@@ -1,4 +1,6 @@
 import { Button } from './controls'
+import { useConfluence } from './Appearance'
+import { useOpenNotes } from './Workspace'
 import {
   lazy,
   Suspense,
@@ -23,6 +25,8 @@ import {
   ChevronRight,
   Gamepad2,
   Play as PlayIcon,
+  SquareTerminal,
+  BookOpen,
   Trophy,
   UsersRound,
   Wifi,
@@ -66,6 +70,9 @@ export function useGameBests({ id, alias }: Community) {
 type GameListProps = { play: JoinGame; rooms?: RoomSummary[]; all?: () => void; scores?: Bests; recent?: Bests }
 export function GameList({ play, all, rooms = [], scores, recent }: GameListProps) {
   const button = useRef<HTMLButtonElement>(null)
+  const wiki = useConfluence()
+  const notes = useOpenNotes()
+  const [guide, showGuide] = useState(false)
   const g = games[0]
   const activeRooms = rooms.filter((room) => room.game === g.id)
   const available = Array.from({ length: 12 }, (_, i) => i + 1).find(
@@ -102,8 +109,8 @@ export function GameList({ play, all, rooms = [], scores, recent }: GameListProp
   return (
     <section className="game-library">
       <div className="library-heading">
-        <h1>摸鱼游戏</h1>
-        <span>仅同社区的朋友可加入</span>
+        <h1>{wiki ? '摸鱼游戏' : '插件'}</h1>
+        <span>{wiki ? '仅同社区的朋友可加入' : '仅限当前工作区成员'}</span>
       </div>
       <div className="game-rows">
         <Button
@@ -133,6 +140,36 @@ export function GameList({ play, all, rooms = [], scores, recent }: GameListProp
         </Button>
       </div>
       <LiveRooms rooms={activeRooms} play={play} fallback={button} />
+      {!wiki && (
+        <div className="cx-extensions">
+          <Button onClick={notes}>
+            <SquareTerminal size={20} />
+            <span>
+              <b>本地便签</b>
+              <small>随手记录，退出即清空</small>
+            </span>
+            <ChevronRight size={15} />
+          </Button>
+          <Button onClick={() => showGuide(true)}>
+            <BookOpen size={20} />
+            <span>
+              <b>工作区指南</b>
+              <small>会话、邀请与协作</small>
+            </span>
+            <ChevronRight size={15} />
+          </Button>
+          {guide && (
+            <Modal title="工作区指南" kind="shortcuts-dialog" close={() => showGuide(false)}>
+              <div className="stack">
+                <p>新对话会发布到当前社区。按 / 搜索，进入会话后可回复、收藏或发送表情。按 Esc 返回列表。</p>
+                <p>在侧栏选择「邀请朋友」分享当前社区的邀请码。邀请码会定期更换，已加入的成员不受影响。</p>
+                <p>选择「飞行派对」进入房间，复制房间链接给同一社区的朋友。链接不能替代邀请码。</p>
+                <p className="hint">按 F8 临时切到本地便签。游戏仍在运行，便签不会上传。</p>
+              </div>
+            </Modal>
+          )}
+        </div>
+      )}
       <div className="flight-guide">
         <div>
           <Dice5 />

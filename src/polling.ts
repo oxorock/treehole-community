@@ -36,6 +36,7 @@ export function poll(
   // may also move the next scheduled tick without recreating the poller.
   timing: { retryAt: number; nextAt?: number; limit?: { current: number } } = { retryAt: 0 },
   changes?: EventTarget,
+  options: { skip?: () => boolean } = {},
 ) {
   const session = generation
   let stopped = false
@@ -72,6 +73,12 @@ export function poll(
     if (signingOut) return schedule(interval)
     const wait = Math.max(retryAt(), reason === 'tick' ? (timing.nextAt ?? 0) : 0) - Date.now()
     if (wait > 0) return schedule(wait)
+    // Skip only ordinary timer ticks while a change stream is healthy.
+    // Changes and every resume path still force an authoritative read.
+    if (reason === 'tick' && !initial && !dirty && options.skip?.()) {
+      schedule(interval)
+      return
+    }
     clearTimeout(timer)
     if (dirty) nextChange = Date.now() + 3000
     dirty = false

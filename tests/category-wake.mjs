@@ -81,9 +81,11 @@ try {
   let previous = '全部'
   async function wake(name, key) {
     const target = page.locator('.pills').getByRole('button', { name, exact: true })
-    if (key) await target.focus()
     await page.clock.fastForward(65_000)
     await settle()
+    // Let the previous navigation finish focusing the list before the
+    // next keyboard gesture. The animation frame clock is paused here.
+    if (key) await target.focus()
     calls.length = 0
     if (key) await page.keyboard.press(key)
     else {
@@ -108,14 +110,16 @@ try {
   await wake('吐槽', 'Space')
   for (const [name, current, next, key] of [
     ['我的收藏', '吐槽', '收藏'],
-    ['树洞', '收藏', '全部', 'Enter'],
+    ['树洞广场', '收藏', '全部', 'Enter'],
     ['树洞广场', '全部', '全部', 'Space'],
     ['摸鱼游戏', '全部', ''],
   ]) {
     const target = page.getByRole('button', { name, exact: true }).first()
-    if (key) await target.focus()
     await page.clock.fastForward(65_000)
     await settle()
+    // Let the previous navigation finish focusing the list before the
+    // next keyboard gesture. The animation frame clock is paused here.
+    if (key) await target.focus()
     calls.length = 0
     if (key) await page.keyboard.press(key)
     else {

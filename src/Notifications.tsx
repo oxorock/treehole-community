@@ -236,7 +236,7 @@ function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
     function escape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       setOpen(false)
-      button.current?.focus()
+      button.current?.focus({ preventScroll: true })
     }
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
@@ -303,7 +303,7 @@ function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
         const thread = await readThread(path + '/posts/' + item.postId, suffix)
         if (panel.current !== active) return
         setOpen(false)
-        button.current?.focus()
+        button.current?.focus({ preventScroll: true })
         onOpen(thread.post, { ...thread, targetComment: item.commentId })
       }
     } catch (err) {

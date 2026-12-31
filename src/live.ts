@@ -13,6 +13,7 @@ type Change =
 export function useFeedStream(id: number, enabled: boolean, receive: (change: Change) => void) {
   const deliver = useEffectEvent(receive)
   const protocol = roomProtocol()
+  const [connected, setConnected] = useState<number>()
   const [degraded, fallback] = useState(false)
   useEffect(() => {
     if (!enabled || !protocol || !window.WebSocket) return
@@ -23,6 +24,7 @@ export function useFeedStream(id: number, enabled: boolean, receive: (change: Ch
     let failures = 0
     let revoked = false
     function disconnect() {
+      setConnected(undefined)
       clearTimeout(timer)
       const old = socket
       socket = undefined
@@ -43,12 +45,25 @@ export function useFeedStream(id: number, enabled: boolean, receive: (change: Ch
       socket = ws
       ws.onmessage = ({ data }) => {
         if (socket !== ws || typeof data !== 'string') return
-        fallback(false)
-        deliver(JSON.parse(data))
+        // The server sends a head snapshot after accepting the subscription.
+        // A malformed frame must never disable the recovery reads.
+        let change: Change
+        try {
+          change = JSON.parse(data)
+        } catch {
+          return ws.close()
+        }
+        if (change?.type === 'heads' && change.heads && typeof change.heads === 'object') {
+          setConnected(id)
+          fallback(false)
+        } else if (change?.type !== 'thread' && change?.type !== 'post' && change?.type !== 'removed')
+          return ws.close()
+        deliver(change)
       }
       ws.onclose = ({ code }) => {
         if (socket !== ws) return
         socket = undefined
+        setConnected(undefined)
         fallback(true)
         if (Date.now() - started > 60000) failures = 0
         if (code === 4005 || code === 4008) {
@@ -82,7 +97,8 @@ export function useFeedStream(id: number, enabled: boolean, receive: (change: Ch
       window.removeEventListener('pageshow', resume)
     }
   }, [id, enabled, protocol])
-  return enabled && (degraded || !window.WebSocket)
+  const backup = enabled && (degraded || !protocol || !window.WebSocket)
+  return { backup, healthy: enabled && !backup && connected === id }
 }
 
 // Retain pages after the overlap, including the existing pagination cursor.

@@ -18,8 +18,40 @@ import './overlay.css'
 import './moderation.css'
 import './nickname-display.css'
 
-type Layer = { panel: HTMLDivElement; origin: HTMLElement | null }
+type Layer = { panel: HTMLDivElement; origin: HTMLElement | null; dismiss: () => void }
 const layers: Layer[] = []
+
+// Keep one same-document history entry while reading or composing. Only an
+// opaque marker reaches browser history, never a title, id, community or draft.
+// Switching between threads reuses this entry. A room link owns its own hash.
+export function useEditorBack(active: boolean) {
+  const wasOpen = useRef(false)
+  const frame = useRef(0)
+  const arm = useEffectEvent(() => {
+    if (!active || location.hash || history.state?.treeholeEditor) return
+    try {
+      history.pushState({ treeholeEditor: true }, '')
+    } catch {
+      // Embedded browsers may disable history. The explicit Back button still works.
+    }
+  })
+  useLayoutEffect(() => {
+    // Only a transition within the signed-in app may consume this entry.
+    // Unmounting on logout or account expiry must never navigate the browser.
+    if (active) arm()
+    else if (wasOpen.current && !location.hash && history.state?.treeholeEditor) history.back()
+    wasOpen.current = active
+    return () => cancelAnimationFrame(frame.current)
+  }, [active])
+  return useEffectEvent(() => {
+    if (!active || location.hash || history.state?.treeholeEditor) return
+    const note = document.querySelector<HTMLButtonElement>('.scratch .exit-note')
+    if (note) note.click()
+    else layers.at(-1)?.dismiss()
+    // Only re-arm if a picker or a draft confirmation kept the editor open.
+    frame.current = requestAnimationFrame(arm)
+  })
+}
 
 function focusOrigin() {
   const el = document.activeElement
@@ -89,7 +121,7 @@ export function Modal({
       document.documentElement.classList.add('locked')
       if (root) root.inert = true
     }
-    const layer = { panel, origin }
+    const layer = { panel, origin, dismiss }
     layers.push(layer)
     // A phone keyboard may shrink only the visual viewport. Keep the form
     // scrollable above it, without cancelling the user's pinch zoom.
@@ -98,6 +130,8 @@ export function Modal({
       const normal = viewport?.scale === 1
       overlay.style.setProperty('--overlay-height', normal ? viewport.height + 'px' : '100dvh')
       overlay.style.top = normal ? viewport.offsetTop + 'px' : '0'
+      const height = normal ? viewport.height : window.innerHeight
+      panel.toggleAttribute('data-compact', height <= 370)
       const field = document.activeElement
       if (normal && event?.type !== 'scroll' && field?.matches('input, textarea') && panel.contains(field))
         field.scrollIntoView({ block: 'nearest' })
@@ -117,7 +151,14 @@ export function Modal({
       if (layers.at(-1) !== layer || event.isComposing || event.keyCode === 229 || event.defaultPrevented)
         return
       if (event.key === 'Tab') cycleFocus(panel, event)
-      if (event.key !== 'Escape' || event.repeat || panel.querySelector('[aria-expanded="true"]')) return
+      if (
+        event.key !== 'Escape' ||
+        event.repeat ||
+        panel.querySelector(
+          '[aria-expanded="true"]:not(.thread-space, .folder, .wiki-section-toggle, .cx-review-filehead)',
+        )
+      )
+        return
       event.preventDefault()
       event.stopPropagation()
       dismiss()

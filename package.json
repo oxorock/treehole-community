@@ -15,7 +15,7 @@
     "test:recovery": "node tests/reconnect-browser.mjs && node tests/invite-dialog.mjs && node tests/recovery-browser.mjs",
     "start": "node server/local.js",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "node tests/browser.mjs && node tests/password-browser.mjs && node tests/workspace-browser.mjs && node tests/workspace-browser.mjs --confluence && node tests/appearance-browser.mjs && node tests/pwa-browser.mjs",
+    "test:e2e": "node tests/browser.mjs && node tests/password-browser.mjs && node tests/workspace-browser.mjs && node tests/workspace-browser.mjs --confluence && node tests/appearance-browser.mjs && node tests/navigation-browser.mjs && node tests/review-browser.mjs && node tests/pwa-browser.mjs",
     "test:games": "node tests/game-browser.mjs && node tests/board-browser.mjs",
     "check": "npm run build && npm test && npm run test:e2e && npm run test:games",
     "format": "prettier --write src server tests scripts vite.config.ts"

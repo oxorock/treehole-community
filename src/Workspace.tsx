@@ -257,11 +257,13 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
         <aside className="rail">
           {!wiki && (
             <div className="desk-bar rail-head">
-              <span className="rail-brand">
-                <ThemeMark wiki={false} size={23} />
-                Codex
+              <span className="cx-lights" aria-hidden="true">
+                <i />
+                <i />
+                <i />
               </span>
               {sideToggle}
+              <ThemeMenu product />
             </div>
           )}
           {side}
@@ -311,7 +313,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
             </div>
             {!entry && (
               <div>
-                搜索当前社区<kbd>/</kbd>
+                搜索当前社区<kbd>/ 或 Ctrl / ⌘ + K</kbd>
               </div>
             )}
             <div>

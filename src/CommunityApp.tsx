@@ -64,7 +64,7 @@ import {
   type Thread,
   type View,
 } from './model'
-import { AdminBadge, Menu, Modal } from './ui'
+import { AdminBadge, Menu, Modal, useEditorBack } from './ui'
 import { Account, Invite } from './Account'
 import { Nickname } from './Nickname'
 import { Workspace, Folder } from './Workspace'
@@ -145,9 +145,13 @@ const sorts = [
 
 function searchShortcut(e: KeyboardEvent) {
   return (
-    e.key === '/' &&
-    !e.metaKey &&
-    !e.ctrlKey &&
+    ((e.key === '/' && !e.metaKey && !e.ctrlKey) ||
+      (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    !e.defaultPrevented &&
+    !e.repeat &&
+    !document.querySelector('[role="dialog"]') &&
     !e.isComposing &&
     !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
   )
@@ -201,11 +205,15 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
   const [panel, setPanel] = useState<Panel | null>(
     firstInvite ? 'invite' : link ? (link.memberId ? link.game : 'join') : null,
   )
+  const editorBack = useEditorBack(panel === 'detail' || panel === 'write')
   const [room, setRoom] = useState(link?.room ?? 1)
   const [linkVersion, followLink] = useState(0)
   const [selected, select] = useState<Post & { initialThread?: Thread; deleted?: boolean }>()
   // A deletion can complete after closing the post and switching to a different community.
   const openDetail = useRef<number | undefined>(undefined)
+  // Forward may reopen a post still in the current, authenticated list.
+  // Never retain a draft, snapshot or a notification body in browser history.
+  const lastThread = useRef<{ community: number; id: number } | null>(null)
   useLayoutEffect(() => {
     openDetail.current = panel === 'detail' ? selected?.id : undefined
   }, [panel, selected?.id])
@@ -270,6 +278,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
     })
   }
   function navigate(to: View) {
+    lastThread.current = null
     // Publishing also returns here. Ignore an older list even before the new
     // view's effects start, including an outstanding "load more" response.
     readingFeed.current = null
@@ -486,13 +495,19 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
     select(undefined)
     setPanel(null)
   }
-  const write = () => setPanel('write')
+  const [writeCategory, initialCategory] = useState<Category>()
+  const write = () => {
+    lastThread.current = null
+    initialCategory(undefined)
+    setPanel('write')
+  }
   const actions = {
     community,
     isAdmin: user.isAdmin,
     reactions,
     notify,
     open: (p: Post, initialThread?: Thread) => {
+      lastThread.current = { community: community.id, id: p.id }
       select({ ...p, initialThread })
       setPanel('detail')
     },
@@ -563,6 +578,14 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
   const onBack = useEffectEvent(() => {
     if (pendingRoom && !location.hash) askToLeave(null)
     else if (link && !location.hash) close()
+    else if (!panel && !location.hash && history.state?.treeholeEditor) {
+      const last = lastThread.current
+      const post = last?.community === community.id && feed.posts.find((p) => p.id === last.id)
+      if (post) actions.open(post)
+      else history.replaceState(null, '')
+    }
+    // A room prompt and its underlying editor must not consume the same Back.
+    else editorBack()
   })
   const dropPendingRoom = useEffectEvent(() => {
     // An invitation still awaiting consent belongs only to this login.
@@ -599,7 +622,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
   function reportHeads(heads: FeedHeads) {
     if (latest) updates.announce(category ? (heads[category] ?? 0) : Math.max(0, ...Object.values(heads)))
   }
-  const backup = useFeedStream(
+  const { backup, healthy } = useFeedStream(
     community.id,
     !inRoomFlow && view !== 'games' && !(firstInvite && panel === 'invite'),
     (change) => {
@@ -647,9 +670,14 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
   const pageTitle = labels[view]
   const documentVisible = wiki && view === 'home' && !keyword
   const space = membershipName(community)
+  const pinned = !wiki && view === 'home' && !keyword ? feed.posts.filter((p) => p.saved).slice(0, 4) : []
   const discuss = () => jumpTo('discussion')
   const communityMenu = () =>
     document.querySelector<HTMLButtonElement>('.topbar .communities .menu-toggle')?.click()
+  const recentList = () => {
+    navigate('home')
+    requestAnimationFrame(discuss)
+  }
   const home = () => {
     if (view !== 'home' || keyword || category || sort !== 'latest') navigate('home')
     else window.scrollTo({ top: 0, behavior: 'instant' })
@@ -729,7 +757,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             <TextField
               aria-label="搜索树洞"
               aria-controls={view !== 'games' ? 'post-list' : undefined}
-              aria-keyshortcuts="/"
+              aria-keyshortcuts="/ Control+k Meta+k"
               enterKeyHint="search"
               placeholder={wiki ? '搜索' : '搜索会话'}
               ref={find}
@@ -842,7 +870,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               aria-label={title}
               data-hint={id === 'games' ? title : undefined}
               className={view === id ? 'active' : ''}
-              onClick={() => (id === 'home' ? home() : navigate(id))}
+              onClick={() => (id === 'home' ? (wiki ? home() : recentList()) : navigate(id))}
             >
               {wiki && id === 'home' ? (
                 <CircleUserRound size={17} />
@@ -861,13 +889,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           ))}
           {wiki && (
             <>
-              <Button
-                className="side-action wiki-recent"
-                onClick={() => {
-                  home()
-                  requestAnimationFrame(discuss)
-                }}
-              >
+              <Button className="side-action wiki-recent" onClick={recentList}>
                 <Clock3 size={16} />
                 最近使用
                 <ChevronRight size={14} />
@@ -887,6 +909,18 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       }
       rail={
         <>
+          {pinned.length > 0 && (
+            <>
+              <div className="rail-caption">已固定</div>
+              {pinned.map((p) => (
+                <Button key={p.id} className="rail-link pinned-link" onClick={() => actions.open(p)}>
+                  <Pin size={14} />
+                  <span className="truncate">{p.content}</span>
+                  <time>{relative(p.createdAt)}</time>
+                </Button>
+              ))}
+            </>
+          )}
           {wiki ? (
             <Button className="rail-link wiki-panel-space" onClick={communityMenu}>
               <span className="space-sigil">
@@ -958,7 +992,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                   </Button>
                 )}
               </div>
-              {feed.posts.slice(0, 12).map((p) => (
+              {feed.posts.slice(0, 40).map((p) => (
                 <Button
                   key={p.id}
                   className="rail-link thread-link"
@@ -1017,25 +1051,69 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             {!wiki && view === 'home' && !keyword && (
               <div className="cx-landing">
                 <h1>
-                  在 <bdi className="truncate">{space}</bdi> 里开始新对话
+                  今天想在 <bdi className="truncate">{space}</bdi> 聊点什么？
                 </h1>
                 <div className="cx-compose">
-                  <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
-                    <span className="write-placeholder">输入消息，开始新对话</span>
-                    <span className="prompt-tools">
-                      <Plus size={18} />
-                      <Hand size={15} />
-                      默认权限
-                      <ChevronDown size={13} />
-                      <span className="cx-scope">
+                  <div className="write-prompt prompt">
+                    <Button className="write-placeholder" aria-label="写树洞" onClick={write}>
+                      输入消息，开始新对话
+                    </Button>
+                    <div className="prompt-tools">
+                      <Button className="cx-add" aria-label="开始新对话" onClick={write}>
+                        <Plus size={18} />
+                      </Button>
+                      <Menu
+                        name="发言权限"
+                        className="cx-access"
+                        align="left"
+                        label={
+                          <>
+                            <Hand size={15} /> 默认权限
+                            <ChevronDown size={13} />
+                          </>
+                        }
+                      >
+                        <small>仅社区成员可见，显示社区昵称。</small>
+                        <Button onClick={() => setPanel('rules')}>
+                          <ShieldCheck size={15} /> 查看工作区规则
+                        </Button>
+                      </Menu>
+                      <Button className="cx-scope" aria-label="选择发布社区" onClick={communityMenu}>
                         <ShieldCheck size={14} />
                         仅成员可见
-                      </span>
-                      <span className="send">
+                        <ChevronDown size={12} />
+                      </Button>
+                      <Menu
+                        name="选择新对话分类"
+                        className="cx-kind"
+                        align="right"
+                        label={
+                          <>
+                            <MessageSquare size={13} />
+                            {category || '日常'}
+                            <ChevronDown size={12} />
+                          </>
+                        }
+                      >
+                        {categories.map((c) => (
+                          <Button
+                            key={c}
+                            onClick={() => {
+                              lastThread.current = null
+                              initialCategory(c)
+                              setPanel('write')
+                            }}
+                          >
+                            {c}
+                            {c === (category || '日常') && <Check size={13} />}
+                          </Button>
+                        ))}
+                      </Menu>
+                      <Button className="send" aria-label="打开编辑器" onClick={write}>
                         <ArrowUp size={18} />
-                      </span>
-                    </span>
-                  </Button>
+                      </Button>
+                    </div>
+                  </div>
                   <div className="cx-baseline">
                     <Button onClick={communityMenu}>
                       <FolderGit2 size={15} />
@@ -1046,10 +1124,11 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                       <Laptop size={14} />
                       本地草稿
                     </span>
-                    <span>
+                    <Button onClick={discuss} aria-label="前往会话列表">
                       <GitBranch size={14} />
                       main
-                    </span>
+                      <ChevronDown size={11} />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -1231,7 +1310,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           community={community}
           avatar={user.avatar}
           isAdmin={user.isAdmin}
-          initial={category || '日常'}
+          initial={writeCategory || category || '日常'}
           onDraft={setDraft}
           close={close}
           done={() => {
@@ -1260,6 +1339,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           avatar={user.avatar}
           onDraft={setDraft}
           threadEvents={threadEvents}
+          streamHealthy={healthy}
           initialThread={selected.initialThread}
           deleted={selected.deleted}
           toast={toast}

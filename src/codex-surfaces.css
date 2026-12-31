@@ -1,0 +1,284 @@
+/* Lightweight Codex finish for secondary surfaces. Keep all rules off the feed,
+   primary workspace chrome, thread reader, and live game canvas. */
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog) {
+  color: #2b2b2b;
+  border: 1px solid #e5e5e7;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 14px 42px rgb(0 0 0 / 13%),
+    0 2px 6px rgb(0 0 0 / 5%);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:root[data-theme='codex']
+  .modal-overlay:has(
+    > :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  ) {
+  background: rgb(20 20 22 / 25%);
+  backdrop-filter: blur(4px);
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  .modal-heading {
+  min-height: 52px;
+  padding-inline: 21px;
+  border-bottom: 1px solid #ededee;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  .modal-heading
+  h2 {
+  color: #262626;
+  font-size: 15px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  .modal-box {
+  padding: 18px 21px 20px;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  :is(.hint, small, .field-error) {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog)
+  :is(.stack input, .editor, .password, .code-field) {
+  border-color: #dedee1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog)
+  :is(.stack input, .editor, .password, .code-field):focus-within {
+  border-color: #a5a5aa;
+  box-shadow: 0 0 0 3px rgb(32 32 36 / 6%);
+}
+
+:root[data-theme='codex'] .account-dialog .verified-code,
+:root[data-theme='codex'] .account-dialog .notice,
+:root[data-theme='codex'] .write-dialog .post-destination {
+  border: 1px solid #ededee;
+  border-radius: 10px;
+  background: #f8f8f9;
+}
+
+:root[data-theme='codex'] .write-dialog .editor {
+  border-radius: 11px;
+}
+
+:root[data-theme='codex'] .write-dialog .category-pick button {
+  min-height: 29px;
+  border: 1px solid #e8e8ea;
+  border-radius: 7px;
+  background: #fafafa;
+  color: #55565a;
+  font-size: 12px;
+}
+
+:root[data-theme='codex'] .write-dialog .category-pick button[aria-pressed='true'] {
+  border-color: #cfcfd2;
+  background: #f0f0f2;
+  color: #252528;
+}
+
+:root[data-theme='codex']
+  :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+  .modal-heading
+  .icon-button:hover {
+  color: #222;
+  background: #f2f2f3;
+}
+
+:root[data-theme='codex'] .notifications .notifications-panel,
+:root[data-theme='codex'] .profile .popover,
+:root[data-theme='codex'] .filters .sort .popover {
+  border: 1px solid #e4e4e6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 11%),
+    0 2px 5px rgb(0 0 0 / 4%);
+  color: #303034;
+  font-size: 13px;
+}
+
+:root[data-theme='codex'] .notifications .notifications-panel {
+  width: 352px;
+  border-radius: 13px;
+}
+
+:root[data-theme='codex'] .notifications-panel .notifications-heading {
+  min-height: 45px;
+  padding: 10px 13px;
+  border-color: #ededee;
+}
+
+:root[data-theme='codex'] .notifications-panel .notifications-heading h2 {
+  font-size: 14px;
+  font-weight: 590;
+}
+
+:root[data-theme='codex'] .notifications-panel .notifications-body {
+  padding: 5px;
+}
+
+:root[data-theme='codex'] .notifications-panel .notification-item {
+  gap: 10px;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+:root[data-theme='codex'] .notifications-panel .notification-item.unread,
+:root[data-theme='codex'] .notifications-panel .notification-item.unread:hover {
+  background: #f5f5f6;
+}
+
+:root[data-theme='codex'] .notifications-panel .notification-avatar .initials {
+  box-shadow: 0 0 0 1px #e9e9eb;
+}
+
+:root[data-theme='codex'] .notifications-panel .notifications-empty {
+  min-height: 118px;
+  color: #77787d;
+  font-size: 13px;
+}
+
+:root[data-theme='codex'] .profile .popover,
+:root[data-theme='codex'] .filters .sort .popover {
+  min-width: 188px;
+  padding: 5px;
+}
+
+:root[data-theme='codex'] .profile .popover > button,
+:root[data-theme='codex'] .filters .sort .popover > button {
+  min-height: 34px;
+  border-radius: 7px;
+  color: #45464a;
+  font-size: 13px;
+}
+
+:root[data-theme='codex'] .profile .popover > button:hover,
+:root[data-theme='codex'] .filters .sort .popover > button:hover {
+  background: #f3f3f4;
+}
+
+:root[data-theme='codex'] .filters .sort .popover {
+  z-index: 18;
+}
+
+/* Plugin hall cards and their empty state; no rules reach the active game view. */
+:root[data-theme='codex'] .workspace .page > .game-list.card,
+:root[data-theme='codex'] .workspace .page > .game-library {
+  border: 1px solid #e8e8ea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 3%);
+}
+
+:root[data-theme='codex'] .workspace .page > .game-library .library-heading,
+:root[data-theme='codex'] .workspace .page > .game-list.card .section-title {
+  color: #343438;
+  font-size: 14px;
+  font-weight: 570;
+}
+
+:root[data-theme='codex'] .workspace .page > .game-library .game-row {
+  border-color: #ededee;
+  border-radius: 9px;
+  background: transparent;
+}
+
+:root[data-theme='codex'] .workspace .page > .game-library .game-row:hover {
+  background: #f8f8f9;
+}
+
+:root[data-theme='codex'] .workspace .page > .game-library :is(.game-meta, .flight-guide, .empty) {
+  color: #6d6e73;
+  font-size: 13px;
+}
+
+@media (max-width: 580px) {
+  :root[data-theme='codex'] .notifications .notifications-panel {
+    width: min(352px, calc(100vw - 20px));
+  }
+
+  :root[data-theme='codex']
+    :is(.account-dialog, .write-dialog, .install-dialog, .nickname-dialog, .shortcuts-dialog)
+    .modal-box {
+    padding: 15px 16px 17px;
+  }
+}
+
+/* Readability audit: raise low-emphasis text while preserving hierarchy. */
+:root[data-theme='codex'] .workspace :is(.rail-caption, .thread-link time) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .workspace .top-inner .menu-toggle {
+  color: #5f6369;
+}
+
+:root[data-theme='codex'] .workspace .cx-compose .write-placeholder {
+  color: #6b7076;
+}
+
+:root[data-theme='codex'] .workspace .cx-start :is(.feed-refresh, .sort .menu-toggle) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .workspace .posts .post :is(.writer-name, .stamp) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .workspace .feed-end {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .thread-view :is(.rail-caption, .thread-link time, .thread-title span) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .thread-view :is(.writer-name, .stamp, .conversation h3) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form textarea::placeholder {
+  color: #6b7076;
+  opacity: 1;
+}
+
+:root[data-theme='codex']
+  .thread-view
+  :is(
+    .codex-permission-toggle,
+    .codex-key-tip,
+    .codex-local-status,
+    .codex-member-status,
+    .codex-status-space
+  ) {
+  color: #62666c;
+}
+
+:root[data-theme='codex'] .workspace .top-inner .menu-toggle .truncate {
+  color: #5f6369;
+}
+
+:root[data-theme='codex'] .modal.thread-view .modal-heading .thread-title > span.truncate,
+:root[data-theme='codex'] .modal.thread-view .modal-box .writer .stamp {
+  color: #62666c;
+}

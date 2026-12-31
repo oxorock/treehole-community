@@ -1,0 +1,698 @@
+/* Full text is a compact continuation of the preview, also for the wiki. */
+.workspace .feed .posts .post > .text-action {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 25px;
+  justify-self: start;
+  justify-content: flex-start;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 460;
+  line-height: 18px;
+  letter-spacing: 0;
+  padding: 2px 0;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+.workspace .feed .posts .post > .text-action:hover {
+  text-decoration: underline;
+  color: var(--ink);
+}
+:root[data-theme='confluence'] .wiki-reading .feed .posts .post > .text-action {
+  margin-left: 45px;
+  color: var(--primary);
+  order: 0;
+}
+@media (max-width: 440px) {
+  :root[data-theme='confluence'] .wiki-reading .feed .posts .post > .text-action {
+    margin-left: 37px;
+  }
+}
+
+/* The reading view and the sidebar both keep an accessible route back. */
+.modal.thread-view .modal-heading .back-to-list {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: auto;
+  min-width: 32px;
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 490;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.modal.thread-view .modal-heading .back-to-list:hover {
+  color: var(--ink);
+  background: #00000009;
+}
+.modal.thread-view .conversation .full > .content,
+.modal.thread-view .reply > .content {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+:root[data-theme='confluence'] .modal.thread-view > .modal-box > .modal-heading .thread-title h2 {
+  font-size: 14px;
+  min-width: 0;
+}
+.wiki-current-thread {
+  font-weight: 420;
+  color: #61656c;
+}
+:root[data-theme='codex'] {
+  --ink: #232323;
+  --muted: #67686b;
+  --line: #e7e7e8;
+  --tint: #f3f3f4;
+  --accent-ink: #292929;
+  --cx-surface: #f7f7f8;
+  .workspace .rail,
+  .rail-dialog,
+  .modal.thread-view .thread-nav {
+    background: var(--cx-surface);
+    border-color: #00000013;
+  }
+  .workspace .rail .rail-head,
+  .modal.thread-view .thread-nav .cx-window {
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    gap: 1px;
+    display: flex;
+    align-items: center;
+  }
+  .modal.thread-view .thread-nav {
+    padding: 0 8px;
+  }
+  .modal.thread-view .thread-nav .cx-window {
+    margin-inline: -8px;
+  }
+  .cx-lights {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-right: 7px;
+    flex: none;
+  }
+  .cx-lights i {
+    display: block;
+    border-radius: 50%;
+    height: 12px;
+    width: 12px;
+    background: #c4c6ca;
+    box-shadow: inset 0 0 0 1px #00000006;
+  }
+  .rail-head .tool,
+  .cx-window .tool {
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+  }
+  .modal.thread-view .thread-nav .cx-window > .cx-lights {
+    flex: none;
+  }
+  .workspace .rail-head .cx-product,
+  .modal.thread-view .cx-window .cx-product {
+    position: relative;
+    margin: 0 0 0 auto;
+    z-index: 12;
+  }
+  .cx-product .menu-toggle {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 4px 5px;
+    border-radius: 7px;
+    color: #303033;
+    font-size: 14px;
+    letter-spacing: -0.025em;
+    font-weight: 560;
+  }
+  .cx-product .menu-toggle:hover {
+    background: #0000000b;
+  }
+  .cx-product .popover {
+    left: auto;
+    right: 0;
+    width: 198px;
+  }
+  .cx-product .popover button {
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .cx-product .popover button svg {
+    margin-left: auto;
+  }
+  .cx-product .theme-mark {
+    flex: none;
+  }
+  .rail .rail-content nav {
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+  .rail .rail-content nav button,
+  .rail .rail-link,
+  .rail .folder,
+  .modal.thread-view .thread-nav .thread-actions :is(.rail-link, .page-search),
+  .modal.thread-view .thread-nav .thread-space,
+  .modal.thread-view .thread-nav .thread-link {
+    color: #353535;
+    font-size: 13px;
+    font-weight: 440;
+    letter-spacing: -0.012em;
+    line-height: 20px;
+    height: 31px;
+    min-height: 31px;
+    gap: 8px;
+  }
+  .modal.thread-view .thread-nav .thread-actions {
+    margin: 0;
+    gap: 0;
+  }
+  .modal.thread-view .thread-nav .rail-caption,
+  .rail .rail-caption {
+    margin: 13px 9px 3px;
+    height: 26px;
+    min-height: 26px;
+    color: #62666c;
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .modal.thread-view .thread-nav .rail-scroll .rail-caption {
+    margin-top: 9px;
+  }
+  .modal.thread-view .thread-nav .rail-scroll .thread-link {
+    padding-left: 10px;
+  }
+  .modal.thread-view .thread-nav .thread-space svg:last-child {
+    margin-left: auto;
+  }
+  .modal.thread-view .thread-nav .thread-link.active,
+  .rail .rail-content nav .active {
+    background: #0000000d;
+    color: #151515;
+  }
+  .rail .pinned-link time {
+    margin-left: auto;
+    font-size: 11px;
+    color: #62666c;
+    white-space: nowrap;
+  }
+  .rail .pinned-link svg {
+    color: #62666c;
+  }
+  .workspace .rail-bottom {
+    border-top: 0;
+    padding-bottom: 8px;
+  }
+  .rail .rail-bottom .hint {
+    display: none;
+  }
+  .rail .rail-bottom .community-info {
+    display: contents;
+  }
+  .rail .rail-bottom {
+    display: flex;
+    flex-direction: column;
+  }
+  .rail .rail-bottom .community-info .rail-link:first-child {
+    order: 3;
+  }
+  .rail .rail-bottom .rail-link {
+    font-size: 12.5px;
+  }
+  .workspace:not(.welcome) .top-inner {
+    padding-inline: 16px 12px;
+    gap: 5px;
+  }
+  .workspace .top-inner .crumb-slash {
+    display: none;
+  }
+  .workspace .top-inner .communities .menu-toggle {
+    font-size: 13px;
+    color: #62666c;
+    font-weight: 410;
+  }
+  .workspace .top-inner .communities .menu-toggle:hover {
+    color: #232323;
+  }
+  .workspace .top-inner .bar-title {
+    font-size: 13.5px;
+    letter-spacing: -0.015em;
+    font-weight: 540;
+  }
+  .workspace .top-inner .right-tools {
+    gap: 5px;
+  }
+  .workspace .top-inner .right-tools .search {
+    width: 124px;
+    font-size: 12px;
+    color: #727272;
+  }
+  .workspace .top-inner .right-tools .search:focus-within,
+  .workspace .searching .right-tools .search {
+    width: min(28vw, 305px);
+    background: #f7f7f7;
+  }
+  .workspace .cx-landing h1 {
+    font-weight: 515;
+    letter-spacing: -0.034em;
+  }
+  .cx-kind {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: 9px;
+  }
+  .workspace .cx-landing .prompt-tools {
+    font-size: 12px;
+    color: #727274;
+  }
+  .workspace .cx-landing .cx-baseline {
+    padding-inline: 13px;
+  }
+  .workspace .cx-start .feed .posts .post.card {
+    padding-block: 7px;
+    border-bottom: 1px solid #efeff0;
+    gap: 0 8px;
+  }
+  .workspace .cx-start .posts .post .open-session {
+    top: 5px;
+  }
+  .workspace .cx-start .posts .post .content {
+    font-size: 13.5px;
+    line-height: 21px;
+    font-weight: 425;
+  }
+  .workspace .cx-start .posts .post .post-head {
+    min-height: 18px;
+  }
+  .workspace .cx-start .posts .post .post-actions {
+    gap: 12px;
+  }
+  .workspace .cx-start .posts .post .post-actions button {
+    font-size: 11.5px;
+  }
+  .workspace .feed .posts .post .expand-post {
+    color: #63656a;
+  }
+  .modal.thread-view .modal-heading {
+    gap: 6px;
+    padding-inline: 10px 12px;
+  }
+  .modal.thread-view .modal-heading .thread-title {
+    gap: 8px;
+    flex: 0 1 auto;
+    max-width: min(56vw, 670px);
+  }
+  .modal.thread-view .modal-heading .thread-title h2 {
+    font-size: 13.5px;
+    color: #212121;
+    font-weight: 545;
+  }
+  .modal.thread-view .modal-heading .thread-title > span {
+    display: block;
+    max-width: 160px;
+    flex: 0 3 auto;
+    color: #868686;
+    font-size: 13px;
+  }
+  .modal.thread-view .chat-tools {
+    margin-left: auto;
+  }
+  .modal.thread-view .cx-thread-menu .menu-toggle {
+    width: 28px;
+    height: 28px;
+    color: #767676;
+    border-radius: 6px;
+  }
+  .modal.thread-view .cx-thread-menu .menu-toggle:hover,
+  .cx-diff-toggle:hover,
+  .cx-diff-toggle[aria-pressed='true'] {
+    background: #f2f2f2;
+  }
+  .modal.thread-view .cx-thread-menu .popover {
+    left: 0;
+    right: auto;
+    width: 182px;
+    font-size: 13px;
+  }
+  .modal.thread-view .cx-thread-menu .popover button {
+    gap: 8px;
+  }
+  .modal.thread-view .cx-diff-toggle {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #414141;
+    font-weight: 520;
+    border-radius: 7px;
+    padding: 0 9px;
+    min-height: 29px;
+  }
+  .cx-diff-toggle span:first-child {
+    color: #00843c;
+  }
+  .cx-diff-toggle span:nth-child(2) {
+    color: #d6392e;
+  }
+  .cx-diff-toggle svg {
+    margin-left: 4px;
+  }
+  .modal.thread-view .conversation .reply[data-mine='false'] > .content {
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.58;
+    padding: 4px 0;
+  }
+  .modal.thread-view .conversation .full > .content,
+  .modal.thread-view .conversation .reply[data-mine='true'] > .content {
+    border-radius: 15px;
+    padding: 8px 13px;
+    line-height: 1.55;
+    background: #f2f2f2;
+  }
+  .modal.thread-view .conversation .reply + .reply {
+    margin-top: 14px;
+  }
+  .modal.thread-view .conversation .reply .post-head {
+    font-size: 12px;
+  }
+  .modal.thread-view .conversation h3 {
+    justify-content: flex-start;
+    margin: 19px 0 17px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #ececed;
+    font-size: 12px;
+    color: #62666c;
+  }
+  .modal.thread-view .conversation h3:before,
+  .modal.thread-view .conversation h3:after {
+    display: none;
+  }
+  .modal.thread-view .comment-form {
+    border-radius: 20px;
+    box-shadow:
+      0 3px 12px #00000008,
+      0 1px 3px #00000004;
+  }
+  .modal.thread-view .comment-form > .primary:enabled {
+    background: #181818;
+  }
+  .modal.thread-view .comment-form textarea {
+    resize: none;
+  }
+  .modal.thread-view .codex-tools .codex-key-tip {
+    font-size: 11.5px;
+  }
+  .modal.thread-view .thread-nav .cx-settings {
+    border: 0;
+  }
+  @media (min-width: 1100px) {
+    .modal.thread-view:has(> .cx-review-pane) {
+      position: relative;
+      --review: clamp(350px, 35.2vw, 630px);
+    }
+    .modal.thread-view:has(> .cx-review-pane) .modal-box {
+      padding-right: var(--review);
+    }
+    .modal.thread-view:has(> .cx-review-pane) .modal-heading {
+      margin-right: calc(0px - var(--review));
+    }
+    .cx-review-pane {
+      position: absolute;
+      top: calc(46px + env(safe-area-inset-top));
+      bottom: 0;
+      right: 0;
+      width: var(--review);
+      z-index: 3;
+      min-width: 0;
+    }
+    .modal.thread-view:has(> .cx-review-pane) .conversation {
+      padding-inline: max(16px, (100% - 744px)/2);
+    }
+  }
+  @media (max-width: 1280px) {
+    .modal.thread-view:has(> .cx-review-pane) .codex-key-tip {
+      display: none;
+    }
+  }
+  @media (max-width: 1099px) {
+    .modal.thread-view .cx-diff-toggle,
+    .cx-review-pane {
+      display: none;
+    }
+    .modal.thread-view .modal-heading .thread-title > span {
+      display: none;
+    }
+  }
+  @media (max-width: 890px) {
+    .workspace .top-inner .right-tools .search {
+      width: auto;
+    }
+    .workspace .searching .right-tools .search {
+      width: 100%;
+    }
+  }
+  @media (max-width: 840px) {
+    .modal.thread-view .cx-thread-menu,
+    .modal.thread-view .modal-heading .thread-title > span {
+      display: none;
+    }
+    .modal.thread-view .modal-heading .thread-title {
+      max-width: none;
+      flex: 1;
+    }
+    .modal.thread-view .modal-heading .thread-title h2 {
+      font-size: 14px;
+    }
+    .workspace:not(.welcome) .top-inner {
+      padding-inline: 9px;
+    }
+    .modal.thread-view .modal-heading .back-to-list {
+      min-height: 40px;
+      min-width: max-content;
+      width: auto;
+    }
+    .workspace .cx-start .posts .post .content {
+      font-size: 15px;
+      line-height: 23px;
+    }
+    .workspace .cx-start .posts .post .post-actions {
+      gap: 18px;
+    }
+    .workspace .cx-start .posts .post .post-actions button {
+      min-height: 36px;
+    }
+    .workspace .cx-start .feed .posts .post.card {
+      padding-block: 12px 6px;
+    }
+    .workspace .cx-start .posts .post .open-session {
+      top: 10px;
+    }
+    .workspace .feed .posts .post > .expand-post {
+      min-height: 33px;
+    }
+  }
+  @media (max-width: 520px) {
+    .cx-kind,
+    .cx-scope svg:last-child {
+      display: none;
+    }
+    .workspace:not(.welcome) .top-inner {
+      gap: 1px;
+      padding-inline: 6px;
+    }
+    .workspace .top-inner .right-tools {
+      gap: 2px;
+    }
+    .workspace .cx-landing h1 {
+      font-size: 20px;
+    }
+    .modal.thread-view .modal-heading {
+      padding-inline: 6px;
+      gap: 3px;
+    }
+    .modal.thread-view .conversation .full > .content,
+    .modal.thread-view .conversation .reply > .content {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .modal.thread-view .comment-form textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Keep small landscape keyboards from squeezing the reader out of view. */
+:root[data-theme='codex'] .modal.thread-view[data-compact] {
+  .codex-status {
+    display: none;
+  }
+  .modal-heading {
+    height: 40px;
+    min-height: 40px;
+  }
+  .comment-form {
+    height: 54px;
+    min-height: 54px;
+    grid-template-rows: 1fr;
+    padding: 6px 9px 6px 13px;
+  }
+  .comment-form textarea {
+    grid-area: 1/1;
+    font-size: 16px;
+  }
+  .comment-form > .primary {
+    grid-area: 1/2;
+    min-height: 34px;
+    width: 34px;
+  }
+  .comment-form .codex-tools {
+    display: none;
+  }
+}
+:root[data-theme='codex'] .modal.account-dialog[data-compact] {
+  .modal-heading {
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+  .modal-box {
+    padding: 6px 14px;
+  }
+  .stack {
+    gap: 7px;
+  }
+  .stack label {
+    gap: 3px;
+  }
+  .notice {
+    padding: 6px 9px;
+    line-height: 1.35;
+    font-size: 12px;
+  }
+}
+@media (min-width: 841px) and (max-height: 760px) {
+  :root[data-theme='codex'] .modal.account-dialog .stack {
+    gap: 11px;
+  }
+  :root[data-theme='codex'] .modal.account-dialog .modal-box {
+    padding-block: 12px;
+  }
+}
+
+.workspace .game-library .library-heading {
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 0;
+}
+:root[data-theme='codex'] .workspace .page > .game-library {
+  border: none;
+  box-shadow: none;
+  .library-heading h1 {
+    font-size: 24px;
+    letter-spacing: -0.035em;
+  }
+  .library-heading > span {
+    font-weight: 400;
+    font-size: 13px;
+    color: #62666c;
+  }
+  .game-row {
+    border-radius: 16px;
+    box-shadow: none;
+    border-color: #e4e5e7;
+  }
+}
+.cx-extensions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(228px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.cx-extensions > button {
+  padding: 17px;
+  border: 1px solid #e4e5e7;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+.cx-extensions > button:hover {
+  background: #f8f8f9;
+}
+.cx-extensions > button > span {
+  flex: 1;
+}
+.cx-extensions > button small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #606265;
+}
+
+:root[data-theme='codex'] .cx-landing .cx-compose {
+  .write-placeholder {
+    flex: 1;
+    text-align: left;
+    align-items: flex-start;
+    justify-content: flex-start;
+    display: flex;
+    padding-top: 2px;
+  }
+  .prompt-tools {
+    padding-left: 0;
+    min-height: 34px;
+    gap: 4px;
+  }
+  .prompt-tools .menu-toggle,
+  .prompt-tools > button:not(.send) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    border-radius: 7px;
+    padding-inline: 5px;
+    font-size: 12px;
+    color: #616469;
+  }
+  .prompt-tools .menu-toggle:hover,
+  .prompt-tools > button:not(.send):hover {
+    background: #00000008;
+  }
+  .prompt-tools .popover {
+    white-space: normal;
+    min-width: 150px;
+    z-index: 15;
+  }
+  .prompt-tools .cx-access .popover {
+    width: min(210px, 68vw);
+  }
+  .prompt-tools .popover button {
+    font-size: 13px;
+    min-height: 36px;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .prompt-tools .cx-scope {
+    margin-left: auto;
+  }
+  .prompt-tools .cx-kind {
+    margin-left: 0;
+  }
+  @media (max-width: 410px) {
+    .prompt-tools > button.cx-scope {
+      font-size: 0;
+      gap: 0;
+    }
+  }
+}

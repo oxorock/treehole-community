@@ -262,7 +262,7 @@ try {
   assert.equal(attempt(), attempt(-2))
   assert.equal(await reply.inputValue(), '')
   assert.equal(await page.locator('.reply').count(), 1)
-  assert.equal(await page.locator('.conversation h3').innerText(), '全部评论 · 1')
+  assert.equal(await page.locator('.conversation h3').innerText(), '对话 · 1')
   assert.equal((await get(other, base + '/posts/' + theirs)).comments.length, 1)
   issue(
     duplicates.length === 1,

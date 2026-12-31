@@ -54,17 +54,18 @@ async function create(path, data, ctx = p) {
   const r = await ctx.request.post(origin + path, { data, headers: { origin } })
   assert.equal(r.status(), 200, path)
 }
-function hold(all = true) {
+function hold(all = true, status = 0) {
   const arrived = Promise.withResolvers(),
     release = Promise.withResolvers(),
     start = calls.length
-  held = { arrived, release, all }
+  held = { arrived, release, all, status }
   const target = held
   return {
     count: () => calls.length - start,
     ready: async () => {
-      await arrived.promise
+      const at = await arrived.promise
       await wait()
+      return at
     },
     finish: async () => {
       if (held === target) held = null
@@ -92,8 +93,15 @@ await p.route('**/*', async (r) => {
   if (!gate) return r.continue()
   if (!gate.all) held = null
   const result = await r.fetch()
-  gate.arrived.resolve()
+  gate.arrived.resolve(await p.evaluate(() => Date.now()))
   await gate.release.promise
+  if (gate.status) {
+    return r.fulfill({
+      status: gate.status,
+      headers: gate.status === 429 ? { 'Retry-After': '60' } : {},
+      json: { error: '读取评论失败，请重试。' },
+    })
+  }
   await r.fulfill({ response: result })
 })
 const pending = async () => (await panel.getAttribute('aria-busy')) === 'true' && (await retry.isDisabled())
@@ -170,21 +178,61 @@ try {
     { get: reopen.count() },
   )
   await close()
+  await open()
+  await panel.locator('.reply').first().waitFor()
+  const fallback = hold()
+  const healthyStarted = await p.evaluate(() => Date.now())
+  for (let n = 0; n < 5; n++) await go(20)
+  await go(19)
+  check('healthy stream suppresses ordinary ticks before 120s', fallback.count() === 0, {
+    reads: fallback.count(),
+  })
+  await go(1)
+  const healthyAt = await fallback.ready()
+  const healthyDelay = healthyAt - healthyStarted
+  check(
+    'healthy stream performs one 120s fallback read while idle',
+    fallback.count() === 1 && healthyDelay >= 119_000 && healthyDelay <= 122_000,
+    { reads: fallback.count(), delay: healthyDelay },
+  )
+  await go(70)
+  await fallback.finish()
+  await go(120)
+  check('idle polling pauses after 3 minutes', fallback.count() === 1, { reads: fallback.count() })
+
+  await close()
   fault = 503
   await open()
   await retry.waitFor()
-  const idle = hold()
-  await go(190)
-  check('idle thread does not refetch on a timer', idle.count() === 0, { get: idle.count() })
+  const idle = hold(true, 503)
+  const failedAt = await p.evaluate(() => Date.now())
+  await go(39)
+  check('503 recovery waits for its retry deadline', idle.count() === 0, { reads: idle.count() })
+  await go(1)
+  const retryAt = await idle.ready()
+  const retryDelay = retryAt - failedAt
+  check('503 failure still gets one idle recovery read', idle.count() === 1 && retryDelay >= 39_000, {
+    reads: idle.count(),
+    delay: retryDelay,
+  })
+  await go(150)
+  await idle.finish()
+  await retry.waitFor()
+  await go(120)
+  check('failed detail polling pauses after 3 minutes idle', idle.count() === 1, {
+    reads: idle.count(),
+  })
+
+  const manual = hold()
   await retry.focus()
   await p.keyboard.press('Enter')
-  await idle.ready()
+  await manual.ready()
   check('manual retry announces pending state', await pending())
   for (let n = 0; n < 2; n++) {
     await p.keyboard.press('Enter')
     await wait()
   }
-  await idle.finish()
+  await manual.finish()
   await panel.getByText('读书笔记41', { exact: true }).waitFor()
   const focus = await detail.evaluate((el) => ({
     tag: document.activeElement.tagName,
@@ -192,8 +240,8 @@ try {
   }))
   check(
     'idle retry reads once and returns keyboard focus to the discussion',
-    idle.count() === 1 && focus.inside,
-    { get: idle.count(), ...focus },
+    manual.count() === 1 && focus.inside,
+    { get: manual.count(), ...focus },
   )
   await close()
   fault = 429

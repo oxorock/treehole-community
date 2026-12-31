@@ -178,6 +178,22 @@ async function exercise(mobile) {
     assert.ok(width > 31, 'community switch must remain legible at 320px')
   }
   await inspect(page, device + '-feed')
+  if (!wiki) {
+    await activate('发言权限')
+    await activate('查看工作区规则')
+    await page.getByRole('dialog', { name: '树洞公约' }).waitFor()
+    await page.keyboard.press('Escape')
+    if (!mobile) {
+      await activate('选择新对话分类')
+      await activate('提问', page.locator('.cx-kind .popover'))
+      await page.locator('.write-dialog').waitFor()
+      await page.locator('.write-dialog [aria-pressed=true]').filter({ hasText: '提问' }).waitFor()
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Control+k')
+      await page.locator(':focus[aria-label="搜索树洞"]').waitFor()
+      await page.keyboard.press('Escape')
+    }
+  }
   if (wiki) {
     phase = device + ' moving from the article to page comments'
     await activate('页面评论')
@@ -218,6 +234,12 @@ async function exercise(mobile) {
   assert.equal(await opened.locator('.writer .initials').count(), wiki ? 4 : 0)
   assert.equal(await bubble.evaluate((el) => parseInt(getComputedStyle(el).borderRadius) > 12), !wiki)
   await inspect(page, device + '-thread')
+  if (!wiki && !mobile) {
+    await activate('打开代码审阅', opened)
+    await opened.locator('.cx-review').waitFor()
+    await inspect(page, 'desktop-review')
+    await activate('关闭 Review', opened)
+  }
   if (mobile) {
     await page.setViewportSize({ width: 390, height: 844 })
     await inspect(page, 'phone-thread')
@@ -309,6 +331,16 @@ async function exercise(mobile) {
   await activate('摸鱼游戏')
   await page.locator('.game-library .row-party').waitFor()
   await inspect(page, device + '-games')
+  assert.ok(
+    await page.locator('.game-library .library-heading').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+  )
+  if (!wiki) {
+    await page.locator('.cx-extensions button').filter({ hasText: '工作区指南' }).click()
+    await page.getByRole('dialog', { name: '工作区指南' }).waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.cx-extensions button').filter({ hasText: '本地便签' }).click()
+    await activate('返回工作区')
+  }
   await activate('树洞广场')
   await posts(page, note).waitFor()
   phase = device + ' search and focus'

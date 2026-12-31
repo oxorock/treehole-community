@@ -246,7 +246,7 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
         <PlainText text={p.content} />
       </div>
       {!detail && clipped && (
-        <Button className="text-action" onClick={() => open(p)}>
+        <Button className="text-action expand-post" onClick={() => open(p)}>
           查看全文
         </Button>
       )}
@@ -509,18 +509,27 @@ export function Detail(
       space: string
       avatar: number
       threadEvents: EventTarget
+      streamHealthy: boolean
       close: () => void
       initialThread?: Thread
       deleted?: boolean
       toast: string
     },
 ) {
+  const streamHealth = useRef(props.streamHealthy)
+  streamHealth.current = props.streamHealthy
   const offline = useOffline()
   const wiki = useConfluence()
   const { post, community, close, update, initialThread } = props
   const notes = useOpenNotes()
   const [collapsed, collapse] = useState(false)
-  const layout = { collapsed, toggle: () => collapse((value) => !value) }
+  const [review, setReview] = useState(false)
+  const layout = {
+    collapsed,
+    toggle: () => collapse((value) => !value),
+    review,
+    toggleReview: () => setReview((open) => !open),
+  }
   const textPress = useTextPress()
   const [comments, set] = useState<Reply[]>(initialThread?.comments ?? [])
   const [thread, setThread] = useState(initialThread)
@@ -599,6 +608,8 @@ export function Detail(
     let active = true
     let known = !refresh ? initialThread : undefined
     let verified = Date.now()
+    let lastDetailRead = Date.now()
+    let forceDetailRead = false
     const limit = requestLimit(url)
     if (limit.current && !known) {
       working(false)
@@ -620,6 +631,8 @@ export function Detail(
         const data = await readThread(url, params.size ? '?' + params : '')
         if (!active || changing.current) return
         const fresh = revision === reactions.current.revision
+        lastDetailRead = Date.now()
+        forceDetailRead = !fresh
         if (!data.unchanged) {
           known = fresh ? data : undefined
           verified = Date.now()
@@ -645,6 +658,7 @@ export function Detail(
         if (document.activeElement === retryButton.current) heading.current?.focus({ preventScroll: true })
         setLoadError(undefined)
       } catch (err) {
+        forceDetailRead = true
         if (active && !changing.current) {
           if (missingPost(err)) return unavailable()
           setLoadError({ text: message(err), until: limit.current })
@@ -670,6 +684,9 @@ export function Detail(
       !!refresh || !initialThread,
       { retryAt: 0, limit },
       props.threadEvents,
+      {
+        skip: () => streamHealth.current && !forceDetailRead && Date.now() - lastDetailRead < 120_000,
+      },
     )
     return () => {
       active = false

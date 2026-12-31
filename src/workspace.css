@@ -628,7 +628,7 @@ body:has(> .scratch) > :not(.scratch) {
 .post-actions button {
   color: #6a6a6a;
 }
-.posts .empty {
+.posts .empty:not(.feed-retry) {
   border: none;
   box-shadow: none;
   min-height: 32vh;

@@ -235,6 +235,12 @@ try {
   await p.keyboard.press('Escape')
   await prompt.waitFor({ state: 'detached' })
   record('Escape also retains text', (await contents()) === replyDraft && !new URL(p.url()).hash)
+  assert.equal(
+    await p.locator('.detail-dialog .confirm').count(),
+    0,
+    'return must dismiss only the room prompt',
+  )
+  assert.ok(await button(dlg(p), '发送').isEnabled(), 'return must leave the original draft sendable')
   const nextDraft = '下一条还想再说几句。'
   const replyHeld = Promise.withResolvers(),
     replyFinish = Promise.withResolvers()

@@ -1,21 +1,29 @@
 import { useContext } from 'react'
-import { Check, Palette } from 'lucide-react'
+import { Check, ChevronDown, Palette } from 'lucide-react'
 import { Button } from './controls'
 import { Menu } from './ui'
 import { Appearance, ThemeMark, names } from './Appearance'
 
-export function ThemeMenu() {
+export function ThemeMenu({ product = false }: { product?: boolean }) {
   const { theme, choose } = useContext(Appearance)
   return (
     <Menu
-      name="切换主题"
+      name={product ? '工作区外观' : '切换主题'}
       description={'当前主题为' + names[theme]}
-      className="theme-picker"
-      align="right"
+      className={product ? 'rail-brand cx-product' : 'theme-picker'}
+      align={product ? 'left' : 'right'}
       label={
-        <span className="tool" data-hint="切换主题">
-          <Palette size={18} />
-        </span>
+        product ? (
+          <>
+            <ThemeMark wiki={false} size={19} />
+            Codex
+            <ChevronDown size={13} />
+          </>
+        ) : (
+          <span className="tool" data-hint="切换主题">
+            <Palette size={18} />
+          </span>
+        )
       }
     >
       <small>外观主题</small>
