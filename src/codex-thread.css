@@ -28,10 +28,6 @@
   font-weight: 570;
 }
 
-:root[data-theme='codex'] .thread-nav .cx-window > span {
-  flex: 1;
-}
-
 :root[data-theme='codex'] .thread-nav .cx-window .tool {
   display: inline-grid;
   place-items: center;

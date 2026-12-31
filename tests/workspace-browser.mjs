@@ -74,6 +74,12 @@ async function seed() {
 async function inspect(page, label) {
   await checkCustom(page)
   await page.evaluate(() => document.fonts.ready)
+  if (!wiki && ['desktop-entry', 'desktop-feed', 'desktop-thread'].includes(label)) {
+    const bar = page.locator(label === 'desktop-thread' ? '.thread-nav .cx-window' : '.rail-head')
+    const toggle = button(bar, label === 'desktop-thread' ? '收起会话侧栏' : '收起侧栏')
+    assert.ok(await toggle.isVisible())
+    assert.ok(await toggle.evaluate((el) => el === el.parentElement.firstElementChild), label)
+  }
   if (snapshots)
     await page.screenshot({
       path: snapshots + '/' + label + '.png',

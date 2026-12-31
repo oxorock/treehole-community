@@ -233,11 +233,6 @@ export function ThreadSidebar({
       {preview}
       <aside className="thread-nav">
         <div className="cx-window">
-          <span className="cx-lights" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
           <Button className="tool" aria-label="收起会话侧栏" onClick={toggle}>
             <PanelLeft size={15} />
           </Button>

@@ -257,11 +257,6 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
         <aside className="rail">
           {!wiki && (
             <div className="desk-bar rail-head">
-              <span className="cx-lights" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
               {sideToggle}
               <ThemeMenu product />
             </div>
